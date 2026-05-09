@@ -1,7 +1,9 @@
 from collections import deque
-from time import sleep
 
 import numpy as np
+import pygame
+
+from config import BLACK, BLUE, GAME_WIDTH, GREEN, WHITE, WINDOW_WIDTH
 
 
 class Grid:
@@ -74,6 +76,23 @@ class Grid:
 
         return value_grid
 
+    def drawGrid(self, screen):
+        blockSize = (GAME_WIDTH) // self.width
+        if blockSize < 1:
+            blockSize = 1
+        for x in range(self.width):
+            for y in range(self.height):
+                rect = pygame.Rect(x * blockSize, y * blockSize, blockSize, blockSize)
+                if self.grid[x][y] == 1:
+                    pygame.draw.rect(screen, WHITE, rect)
+                elif self.grid[x][y] == 2:
+                    pygame.draw.rect(screen, BLUE, rect)
+                elif self.grid[x][y] == 3:
+                    pygame.draw.rect(screen, GREEN, rect)
+                else:
+                    pygame.draw.rect(screen, BLACK, rect)
+                pygame.draw.rect(screen, (50, 50, 50), rect, 1)
+
     def __str__(self) -> str:
         result = ""
         for x in range(self.width):
@@ -89,18 +108,3 @@ class Grid:
                         result += "E"
             result += "\n"
         return result
-
-
-g1 = Grid(6, 6)
-g1.add_cell(1, 1, 3)
-
-g1.add_cell(4, 4, 2)
-g1.add_cell(1, 4, 2)
-
-g1.add_cell(2, 1, 1)
-g1.add_cell(1, 2, 1)
-
-while True:
-    sleep(1)
-    g1.move(g1.BFS())
-    print(g1)
