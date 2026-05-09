@@ -3,21 +3,10 @@ import sys
 import numpy as np
 import pygame
 
-from config import GAME_WIDTH, WINDOW_HEIGHT, WINDOW_WIDTH
+from config import BLACK, GAME_WIDTH, UPDATE_DELAY, WHITE, WINDOW_HEIGHT, WINDOW_WIDTH
 from grid import Grid
 
-g1 = Grid(6, 6)
-
-g1.add_cell(1, 1, 3)
-
-g1.add_cell(2, 1, 1)
-g1.add_cell(2, 2, 1)
-g1.add_cell(2, 3, 1)
-g1.add_cell(2, 4, 1)
-
-g1.add_cell(4, 4, 2)
-g1.add_cell(3, 3, 2)
-g1.add_cell(5, 2, 2)
+g1 = Grid(12, 12)
 
 
 def main():
@@ -26,13 +15,38 @@ def main():
     CLOCK = pygame.time.Clock()
 
     last_update = pygame.time.get_ticks()
-    update_delay = 1000
 
     running = False
 
     cell_type = "wall"
 
+    font = pygame.font.SysFont("Helvetica", 30)
+    pygame.font.init()
+
     while True:
+        SCREEN.fill(BLACK)
+
+        t1 = font.render("U = Air", False, WHITE)
+        SCREEN.blit(t1, (800, 0))
+
+        t2 = font.render("I = Wall", False, WHITE)
+        SCREEN.blit(t2, (800, 50))
+
+        t3 = font.render("O = Agent", False, WHITE)
+        SCREEN.blit(t3, (800, 100))
+
+        t4 = font.render("P = Exit", False, WHITE)
+        SCREEN.blit(t4, (800, 150))
+
+        t5 = font.render("Space = Run/Stop", False, WHITE)
+        SCREEN.blit(t5, (800, 200))
+
+        t6 = font.render("R = Clear", False, WHITE)
+        SCREEN.blit(t6, (800, 250))
+
+        t7 = font.render(f"Current: {cell_type}", False, WHITE)
+        SCREEN.blit(t7, (800, 750))
+
         current_time = pygame.time.get_ticks()
 
         g1.drawGrid(SCREEN)
@@ -61,7 +75,7 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     running = not running
-                    status = "BĚŽÍ" if running else "PAUZA"
+                    status = "Running" if running else "Pause"
                     pygame.display.set_caption(f"{status}")
 
                 if event.key == pygame.K_r:
@@ -76,7 +90,7 @@ def main():
                 elif event.key == pygame.K_p:
                     cell_type = "exit"
 
-        if running and current_time - last_update > update_delay:
+        if running and current_time - last_update > UPDATE_DELAY:
             g1.move(g1.BFS())
 
             last_update = current_time
